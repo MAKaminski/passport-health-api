@@ -32,8 +32,8 @@ find_browser() {
 }
 
 BIN="$(find_browser)"
-if [ -z "$BIN" ]; then
-  echo "error: no Brave, Chrome or Chromium found. Install one, or set PHMCP_BROWSER=/path/to/binary" >&2
+if [ -z "$BIN" ] || [ ! -x "$BIN" ]; then
+  echo "error: no usable Brave, Chrome or Chromium found. Install one, or set PHMCP_BROWSER=/path/to/binary" >&2
   exit 1
 fi
 
