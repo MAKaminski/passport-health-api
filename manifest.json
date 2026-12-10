@@ -1,0 +1,68 @@
+{
+  "manifest_version": "0.4",
+  "name": "phmcp",
+  "display_name": "phmcp - your Passport Health invoices",
+  "version": "0.1.0",
+  "description": "Local, read-only access to your own Passport Health patient-portal invoices, parsed and checked.",
+  "long_description": "phmcp reads YOUR invoices from the Passport Health patient portal by reusing a browser you have already signed into. It never sees or stores your password, sends nothing to any third party, and refuses to return an invoice unless its line items add up to the total. Before first use, start the dedicated browser profile (macOS: open -na \"Brave Browser\" --args --remote-debugging-port=9222 --user-data-dir=\"$HOME/.phmcp/brave-profile\") and sign in once at mypassporthealth.com. Unofficial: not affiliated with Passport Health or Passageware.",
+  "author": {
+    "name": "Michael Kaminski",
+    "url": "https://github.com/MAKaminski"
+  },
+  "license": "MIT",
+  "keywords": [
+    "invoices",
+    "health",
+    "local",
+    "read-only",
+    "mcp"
+  ],
+  "icon": "assets/icon.png",
+  "server": {
+    "type": "uv",
+    "entry_point": "server/main.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "${__dirname}",
+        "python",
+        "server/main.py"
+      ]
+    }
+  },
+  "tools": [
+    {
+      "name": "session_check",
+      "description": "Confirm your browser holds a live Passport Health portal session."
+    },
+    {
+      "name": "invoices_list",
+      "description": "List invoices on your Passport Health portal (id + date)."
+    },
+    {
+      "name": "invoices_get",
+      "description": "Download one invoice PDF from the portal and return it parsed and rule-checked."
+    },
+    {
+      "name": "invoices_parse",
+      "description": "Parse a Passport Health invoice PDF already on disk (offline, no browser)."
+    },
+    {
+      "name": "pricing_lookup",
+      "description": "Look up a vaccine or service price from public pages, then your own invoices. Never invents a price."
+    }
+  ],
+  "tools_generated": false,
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ],
+    "runtimes": {
+      "python": ">=3.11"
+    }
+  }
+}

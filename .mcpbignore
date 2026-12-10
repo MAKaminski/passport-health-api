@@ -1,0 +1,10 @@
+.venv/
+.git/
+tests/
+examples/
+_to_delete/
+build/
+*.pdf
+.pytest_cache/
+__pycache__/
+assets/demo.*
