@@ -1,6 +1,8 @@
 <p align="center"><img src="assets/icon.png" width="120" alt="phmcp icon: a document with a green check"></p>
 
-# phmcp
+# Passport Health API
+
+> **Unofficial.** Not affiliated with, endorsed by or sponsored by Passport Health or Passageware. A community tool for patients to read their own records. See [Disclaimer](#disclaimer).
 
 **Ask Claude about your own Passport Health invoices. Read-only, on your machine, and it never touches your password.**
 
@@ -24,7 +26,7 @@ phmcp does that one job and nothing else:
 You need macOS or Linux, [Brave](https://brave.com) (Chrome or Chromium also work) and [uv](https://docs.astral.sh/uv/) (or Python 3.11+).
 
 ```bash
-git clone <this-repo-url> phmcp && cd phmcp
+git clone https://github.com/MAKaminski/passport-health-api.git && cd passport-health-api
 ./scripts/setup.sh
 ```
 
