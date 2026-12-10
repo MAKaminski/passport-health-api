@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+dist/
+.pytest_cache/
+# Never commit real patient data
+*.pdf
+!tests/fixtures/*.pdf
+.phmcp/
+_to_delete/
+examples/
+build/
+*.mcpb

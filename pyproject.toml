@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "phmcp"
+version = "0.1.0"
+description = "Local, read-only MCP + CLI for your own Passport Health patient-portal invoices"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = [
+  "pdfplumber>=0.11",
+  "playwright>=1.45",
+  "pyyaml>=6",
+  "mcp>=1.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "reportlab>=4"]
+
+[project.scripts]
+phmcp = "phmcp.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/phmcp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

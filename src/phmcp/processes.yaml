@@ -1,0 +1,77 @@
+# Process registry. Cards, interaction directory and traces in ARCHITECTURE.md are written from this.
+# Step tags: rule (code, Tier 0, unit test) | judgment (model, eval pairs) | human (decision recorded)
+version: 1
+state:
+  - component: browser_session
+    holds: portal session cookies in your own Brave profile
+    lives_in: "~/.phmcp/brave-profile (your machine only)"
+    states: [signed_out, signed_in]
+    written_by: [human]
+    read_by: [MW.session.attach]
+  - component: invoice_file
+    holds: invoice PDF bytes
+    lives_in: "~/.phmcp/invoices/Invoice_<id>.pdf, mode 0600, kept until you delete it"
+    states: [listed, downloaded, parsed, verified]
+    written_by: [MW.invoice.get]
+    read_by: [MW.invoice.parse, MW.pricing.lookup]
+processes:
+  - id: MW.session.attach
+    trigger: any portal command
+    input: {cdp_url: "str (env PHMCP_CDP_URL, default http://127.0.0.1:9222)"}
+    steps:
+      - {tag: rule, do: "connect over CDP to the running Brave profile"}
+      - {tag: rule, do: "open /tabs/invoices; signed_in iff not redirected to /login"}
+    output: "SessionStatus {ok: bool, path: str}"
+    fails_as: {browser_unreachable: "exit 2", signed_out: "ok=false; exit 2 from callers"}
+    accept: manual smoke - phmcp session check returns ok=true
+    budget: {p95_ms: 4000, usd: 0}
+  - id: MW.invoice.list
+    trigger: invoices.list
+    input: {session: MW.session.attach, since: "date|null (MVD)"}
+    steps:
+      - {tag: rule, do: "read rendered rows matching '<Mon D, YYYY> - Invoice #<id>'"}
+      - {tag: rule, do: "filter by since; sort newest first"}
+    output: "InvoiceRef[] {invoice_id, date}"
+    fails_as: {signed_out: "exit 2", no_rows: "[] exit 0"}
+    accept: unit test on row regex + manual smoke
+    budget: {p95_ms: 5000, usd: 0}
+  - id: MW.invoice.get
+    trigger: invoices.get
+    input: {session: MW.session.attach, invoice_id: "str (MVD)"}
+    steps:
+      - {tag: rule, do: "click the row; capture the popup's signed PDF URL (never logged)"}
+      - {tag: rule, do: "GET it with the same browser context; require %PDF magic bytes"}
+      - {tag: rule, do: "write ~/.phmcp/invoices/Invoice_<id>.pdf mode 0600"}
+      - {tag: rule, do: "call MW.invoice.parse"}
+    output: Invoice
+    fails_as: {unknown_id: "exit 1", not_pdf: "exit 2", popup_timeout: "exit 2"}
+    accept: manual smoke + MW.invoice.parse accept
+    budget: {p95_ms: 8000, usd: 0}
+  - id: MW.invoice.parse
+    trigger: invoices.parse or MW.invoice.get
+    input: {path: "str to PDF (MVD)"}
+    steps:
+      - {tag: rule, do: "extract upright text (drops the diagonal PAID watermark)"}
+      - {tag: rule, do: "regex header, line items, summary"}
+      - {tag: rule, do: "verify sum(line totals) == total_due within $0.01"}
+    output: "Invoice {invoice_id, patient_id, date_of_service, clinic, line_items[], total_due, amount_paid, balance_due, payment_method, destinations, checks}"
+    fails_as: {not_an_invoice: "exit 1 NotAnInvoiceError", sum_mismatch: "exit 2 ParseError with delta"}
+    accept: "pytest tests/test_parser.py - golden, edge, must-refuse all pass"
+    budget: {p95_ms: 400, usd: 0}
+  - id: MW.pricing.lookup
+    trigger: pricing.lookup
+    input: {item: "str, non-empty (MVD)", clinic: "str|null - zip or name (E1)"}
+    steps:
+      - {tag: rule, do: "reject empty item -> exit 1"}
+      - {tag: rule, do: "GET passporthealthusa.com/vaccinations/<slug>/ (10 s); take a $ figure only inside the 'How much does ... cost' section"}
+      - {tag: rule, do: "else parse every PDF in ~/.phmcp/invoices with MW.invoice.parse; keep line items whose description holds every query token (and whose text holds clinic, if given)"}
+      - {tag: rule, do: "newest match wins, all matches listed; none -> price_usd null with reason"}
+    output: "PriceQuote {item, price_usd|null, source: passporthealthusa.com|your invoices|null, as_of, clinic, reason, matches[]}"
+    fails_as: {empty_item: "exit 1 UserError", public_unreachable_and_no_invoices: "exit 2 UpstreamError", unknown_item: "price_usd null + reason, exit 0"}
+    accept: "pytest tests/test_pricing.py - golden (invoice line), edge (unknown -> null), must-refuse (empty -> exit 1)"
+    budget: {p95_ms: 3000, usd: 0}
+traces:
+  - {actor: Claude via MCP, trigger: "what did I pay at Passport Health?", processes: [MW.session.attach, MW.invoice.list, MW.invoice.get, MW.invoice.parse], end: "Invoice verified"}
+  - {actor: you via CLI, trigger: "phmcp invoices parse <pdf>", processes: [MW.invoice.parse], end: "Invoice verified"}
+  - {actor: you via CLI, trigger: "degraded - signed out", processes: [MW.session.attach], end: "exit 2 with sign-in instruction"}
+  - {actor: Claude via MCP, trigger: "what does a typhoid shot cost at Passport Health?", processes: [MW.pricing.lookup, MW.invoice.parse], end: "PriceQuote (public page or your invoices) or null with reason"}

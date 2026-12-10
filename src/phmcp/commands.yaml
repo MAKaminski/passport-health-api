@@ -1,0 +1,43 @@
+# One command registry for every surface: CLI, MCP tools, docs table.
+# Grammar: <tool> <noun> <verb>. Each entry names the process it triggers (processes.yaml).
+version: 1
+commands:
+  - name: session.check
+    process: MW.session.attach
+    handler: phmcp.handlers:session_check
+    description: Confirm your browser holds a live Passport Health portal session.
+    args: []
+    returns: SessionStatus
+
+  - name: invoices.list
+    process: MW.invoice.list
+    handler: phmcp.handlers:invoices_list
+    description: List invoices on your Passport Health portal (id + date).
+    args:
+      - {name: since, type: date, required: false, help: "Only invoices on/after YYYY-MM-DD"}
+    returns: InvoiceRef[]
+
+  - name: invoices.get
+    process: MW.invoice.get
+    handler: phmcp.handlers:invoices_get
+    description: Download one invoice PDF from the portal and return it parsed and rule-checked.
+    args:
+      - {name: invoice_id, type: str, required: true, help: "Invoice number, e.g. 1234567"}
+    returns: Invoice
+
+  - name: invoices.parse
+    process: MW.invoice.parse
+    handler: phmcp.handlers:invoices_parse
+    description: Parse a Passport Health invoice PDF already on disk (offline, no browser).
+    args:
+      - {name: path, type: str, required: true, help: "Path to the invoice PDF"}
+    returns: Invoice
+
+  - name: pricing.lookup
+    process: MW.pricing.lookup
+    handler: phmcp.handlers:pricing_lookup
+    description: Look up a vaccine or service price - public passporthealthusa.com pages first, then your own invoices. Never invents a price; null with a reason.
+    args:
+      - {name: item, type: str, required: true, help: "Vaccine or service, e.g. typhoid, 'office visit', twinrix"}
+      - {name: clinic, type: str, required: false, help: "Clinic zip or name; filters invoice matches"}
+    returns: PriceQuote
