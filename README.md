@@ -8,7 +8,7 @@
 
 ![phmcp demo on an invented invoice](assets/demo.gif)
 
-*Invented sample data. [Watch the 50-second walkthrough with voiceover](assets/demo.mp4).*
+*Invented sample data. [Watch the 58-second walkthrough with voiceover](assets/demo.mp4). One-click install and video: [phmcp.vercel.app](https://phmcp.vercel.app). Music: The Builder, Kevin MacLeod (incompetech.com), CC BY 4.0.*
 
 ## Why this exists
 
