@@ -3,6 +3,21 @@ from __future__ import annotations
 
 from . import registry
 
+try:
+    from mcp.types import ToolAnnotations
+except ImportError:  # very old mcp
+    ToolAnnotations = None
+
+# Human-readable titles. Every tool is read-only: nothing on the portal or on disk is changed.
+TITLES = {
+    "session_check": "Check portal session",
+    "invoices_list": "List my invoices",
+    "invoices_get": "Get an invoice",
+    "invoices_parse": "Parse an invoice PDF",
+    "pricing_lookup": "Look up a price",
+}
+OFFLINE = {"invoices_parse"}  # works on a local file only
+
 try:  # mcp >= 2 renamed FastMCP -> MCPServer
     from mcp.server import MCPServer as _Server
 except ImportError:  # mcp 1.x
@@ -12,7 +27,13 @@ except ImportError:  # mcp 1.x
 def build():
     srv = _Server("phmcp")
     for cmd in registry.commands():
-        srv.add_tool(registry.handler(cmd), name=registry.tool_name(cmd), description=cmd["description"])
+        name = registry.tool_name(cmd)
+        ann = None
+        if ToolAnnotations is not None:
+            ann = ToolAnnotations(title=TITLES.get(name, name), readOnlyHint=True, destructiveHint=False,
+                                  idempotentHint=True, openWorldHint=name not in OFFLINE)
+        srv.add_tool(registry.handler(cmd), name=name, title=TITLES.get(name, name),
+                     description=cmd["description"], annotations=ann)
     return srv
 
 

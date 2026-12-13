@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "phmcp",
   "display_name": "phmcp - your Passport Health invoices",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Local, read-only access to your own Passport Health patient-portal invoices, parsed and checked.",
   "long_description": "phmcp reads YOUR invoices from the Passport Health patient portal by reusing a browser you have already signed into. It never sees or stores your password, sends nothing to any third party, and refuses to return an invoice unless its line items add up to the total. Before first use, start the dedicated browser profile (macOS: open -na \"Brave Browser\" --args --remote-debugging-port=9222 --user-data-dir=\"$HOME/.phmcp/brave-profile\") and sign in once at mypassporthealth.com. Unofficial: not affiliated with Passport Health or Passageware.",
   "author": {
@@ -64,5 +64,13 @@
     "runtimes": {
       "python": ">=3.11"
     }
+  },
+  "privacy_policies": [
+    "https://phmcp.vercel.app/privacy"
+  ],
+  "homepage": "https://phmcp.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MAKaminski/passport-health-api"
   }
 }

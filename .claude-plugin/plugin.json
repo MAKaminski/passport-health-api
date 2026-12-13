@@ -1,0 +1,29 @@
+{
+  "name": "phmcp",
+  "version": "0.1.1",
+  "description": "Ask Claude about your own Passport Health invoices. Read-only, runs on your machine, never touches your password. Unofficial.",
+  "author": {
+    "name": "Michael Kaminski",
+    "url": "https://github.com/MAKaminski"
+  },
+  "homepage": "https://phmcp.vercel.app",
+  "repository": "https://github.com/MAKaminski/passport-health-api",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "health",
+    "invoices",
+    "local",
+    "read-only"
+  ],
+  "network": {
+    "hosts": [
+      "github.com",
+      "pypi.org",
+      "files.pythonhosted.org",
+      "mypassporthealth.com",
+      "www.passporthealthusa.com",
+      "127.0.0.1"
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "phmcp",
+  "owner": {
+    "name": "Michael Kaminski",
+    "url": "https://github.com/MAKaminski"
+  },
+  "plugins": [
+    {
+      "name": "phmcp",
+      "source": "./",
+      "description": "Ask Claude about your own Passport Health invoices. Read-only, runs on your machine, never touches your password. Unofficial."
+    }
+  ],
+  "description": "phmcp: read your own Passport Health invoices in Claude. Local, read-only MCP server."
+}

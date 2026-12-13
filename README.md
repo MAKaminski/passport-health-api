@@ -47,6 +47,13 @@ Install only, no browser: `./scripts/setup.sh --no-browser`. Start the browser l
 
 ## Use it from Claude
 
+### Claude Code plugin (one line)
+
+```
+/plugin install phmcp --marketplace MAKaminski/passport-health-api
+```
+
+
 ### Claude Code
 
 ```bash
@@ -135,3 +142,13 @@ Architecture, ERD, sequence diagrams and the process directory are in [ARCHITECT
 - Icon: original artwork in `assets/icon.svg`, MIT like the code. It is not Passport Health's logo or colors.
 - Demo video music: "The Builder" by Kevin MacLeod (incompetech.com), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Music: The Builder — Kevin MacLeod (incompetech.com), CC BY 4.0
 - Demo video voiceover: synthesized with the open-source Kokoro text-to-speech model (Apache-2.0), run locally.
+
+## Privacy Policy
+
+_Last updated: 2026-12-12._ Also at https://phmcp.vercel.app/privacy
+
+- **Data collection:** phmcp collects nothing about you. It runs only on your computer and reads invoices from the Passport Health patient portal through a browser session that you signed in to yourself. It never sees, types or stores your password.
+- **Usage and storage:** invoices are downloaded to `~/.phmcp/invoices` on your machine so they can be parsed. Parsed results go only to the MCP client you are using (for example Claude), when you ask for them.
+- **Third-party sharing:** phmcp sends no data to the author or any third party. It has no server, analytics or telemetry. The only network requests are to the Passport Health portal you are signed in to and, for `pricing_lookup`, to Passport Health's public web pages. What you share with your AI assistant is governed by that assistant's own privacy policy.
+- **Data retention:** downloaded invoices stay in `~/.phmcp/invoices` until you delete them. Delete that folder, and the `~/.phmcp/brave-profile` browser profile, to remove everything phmcp stored.
+- **Contact:** open an issue at https://github.com/MAKaminski/passport-health-api/issues
